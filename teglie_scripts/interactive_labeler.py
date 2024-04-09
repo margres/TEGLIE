@@ -46,9 +46,14 @@ def put_already_labeled(path_to_label, path_labeled, force_label=False, label_na
             print(f'first {path_to_label}')
             print(f'second {path_labeled}')
 
-        if math.isnan(lab_df1) and not math.isnan(lab_df2):
+        if (math.isnan(lab_df1)) and (not math.isnan(lab_df2)):
             df_to_label['LABEL'][df_to_label['KIDS_ID'] == ID] = lab_df2
-            print('gave val')
+            print(F'gave val {lab_df2} to df1')
+ 
+        elif (not math.isnan(lab_df1)) and (math.isnan(lab_df2)):
+            df_labeled['LABEL'][df_labeled['KIDS_ID'] == ID] = lab_df1
+            print(f'gave val {lab_df1} to df 2')
+
 
         elif math.isnan(lab_df1) and math.isnan(lab_df2):
             if (df_labeled['prob'][df_labeled['KIDS_ID'] == ID].values[0] > settings.threshold or
@@ -57,9 +62,12 @@ def put_already_labeled(path_to_label, path_labeled, force_label=False, label_na
                     img = utils.from_fits_to_array(settings.path_to_save_imgs, ID, df_to_label['KIDS_TILE'][0])
                     utils.plot_oneimg_n_channels(img)
                     make_rgb.make_rgb_one_image(img, display_plot=True)
-                    new_label = input(f'give label for 1 is {lab_df1}, for 2 {lab_df2}')
-                    if new_label == 's':
-                        sys.exit()
+
+                    new_label = None
+                    while new_label not in labels: 
+                        new_label = input(f'give label for 1 is {lab_df1}, for 2 {lab_df2}')
+                        if new_label == 's':
+                            sys.exit()
                     df_to_label['LABEL'][df_to_label['KIDS_ID'] == ID] = new_label
                     df_labeled['LABEL'][df_labeled['KIDS_ID'] == ID] = new_label
                     df_labeled.reset_index(drop=True).to_csv(path_labeled, index=False)
@@ -70,7 +78,8 @@ def put_already_labeled(path_to_label, path_labeled, force_label=False, label_na
             else:
                 pass
         else:
-            if lab_df1 != lab_df2:
+        
+            if lab_df1 != lab_df2 and (not math.isnan(lab_df1)) and (not math.isnan(lab_df2)):
                 if force_label == 'first':
                     df_labeled['LABEL'][df_labeled['KIDS_ID'] == ID] = lab_df1
                 elif force_label == 'second':
